@@ -1,6 +1,6 @@
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, OctagonX } from 'lucide-react'
-import type { MovementCommand } from '../types'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
 import { wifiService } from '../services/wifiService'
+import { useControllerStore } from '../store/controllerStore'
 
 function ControlButton({
   label,
@@ -10,7 +10,7 @@ function ControlButton({
   danger = false
 }: {
   label: string
-  command: MovementCommand
+  command: string
   releaseCommand?: string
   children: React.ReactNode
   danger?: boolean
@@ -20,8 +20,8 @@ function ControlButton({
   }
 
   const handleRelease = (): void => {
-    if (command !== 'STOP' && command !== 'EMERGENCY_STOP') {
-      void wifiService.sendCommand(releaseCommand ?? 'STOP')
+    if (releaseCommand) {
+      void wifiService.sendCommand(releaseCommand)
     }
   }
 
@@ -29,9 +29,7 @@ function ControlButton({
     <button
       type="button"
       aria-label={label}
-      className={`movement-button ${danger ? 'danger' : ''} ${
-        command === 'STOP' ? 'stop-button' : ''
-      }`}
+      className={`movement-button ${danger ? 'stop-button' : ''}`}
       onPointerDown={handlePress}
       onPointerUp={handleRelease}
       onPointerLeave={handleRelease}
@@ -44,6 +42,9 @@ function ControlButton({
 }
 
 export default function MovementPanel(): React.JSX.Element {
+  const controls = useControllerStore((state) => state.movementControls)
+  const stopCommand = controls.stop.command
+
   return (
     <section className="panel movement-panel">
       <div className="panel-heading">
@@ -57,27 +58,43 @@ export default function MovementPanel(): React.JSX.Element {
       <div className="movement-area">
         <div className="dpad">
           <div className="dpad-row">
-            <ControlButton label="FORWARD" command="FORWARD" releaseCommand="STOP_FORWARD">
+            <ControlButton
+              label={controls.forward.label}
+              command={controls.forward.command}
+              releaseCommand={stopCommand}
+            >
               <ArrowUp />
             </ControlButton>
           </div>
 
           <div className="dpad-row">
-            <ControlButton label="LEFT" command="LEFT" releaseCommand="STOP_LEFT">
+            <ControlButton
+              label={controls.left.label}
+              command={controls.left.command}
+              releaseCommand={stopCommand}
+            >
               <ArrowLeft />
             </ControlButton>
 
-            <ControlButton label="STOP" command="STOP">
+            <ControlButton label={controls.stop.label} command={stopCommand} danger>
               <span className="stop-symbol">■</span>
             </ControlButton>
 
-            <ControlButton label="RIGHT" command="RIGHT" releaseCommand="STOP_RIGHT">
+            <ControlButton
+              label={controls.right.label}
+              command={controls.right.command}
+              releaseCommand={stopCommand}
+            >
               <ArrowRight />
             </ControlButton>
           </div>
 
           <div className="dpad-row">
-            <ControlButton label="BACKWARD" command="BACKWARD" releaseCommand="STOP_BACKWARD">
+            <ControlButton
+              label={controls.backward.label}
+              command={controls.backward.command}
+              releaseCommand={stopCommand}
+            >
               <ArrowDown />
             </ControlButton>
           </div>

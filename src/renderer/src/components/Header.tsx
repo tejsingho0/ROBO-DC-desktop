@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { Bot, Power, Wifi, Unplug } from 'lucide-react'
+import { Bot, Power, Wifi, Unplug, Settings } from 'lucide-react'
 import { useConnectionStore } from '../store/connectionStore'
 import {
   DEFAULT_ROBOT_ADDRESS,
@@ -104,6 +104,17 @@ export default function Header(): React.JSX.Element {
       </div>
 
       <div className="header-status">
+         {/* Settings Button */}
+        <button
+          className="connection-button settings-button"
+          onClick={() => {
+            window.dispatchEvent(new Event('open-settings'))
+          }}
+          title="Settings"
+          aria-label="Open Settings"
+        >
+          <Settings size={17} />
+        </button>
         <button
           className="connection-button"
           onClick={() => void wifiService.openWifiSettings()}

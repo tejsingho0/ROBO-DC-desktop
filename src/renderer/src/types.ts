@@ -1,4 +1,4 @@
-export type MovementCommand = 'FORWARD' | 'BACKWARD' | 'LEFT' | 'RIGHT' | 'STOP' | 'EMERGENCY_STOP'
+export type MovementCommand = 'FORWARD' | 'BACKWARD' | 'LEFT' | 'RIGHT' | 'STOP' | 'EMERGENCY_STOP';
 
 export interface CustomCommand {
   id: string

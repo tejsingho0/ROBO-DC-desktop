@@ -5,6 +5,7 @@ import type { CustomCommand } from '../types'
 interface CommandModalProps {
   command?: CustomCommand | null
   usedCommands: string[]
+  showColorPicker?: boolean
   onClose: () => void
   onSave: (command: CustomCommand) => void
 }
@@ -18,20 +19,34 @@ const commandLetters = [
 export default function CommandModal({
   command,
   usedCommands,
+  showColorPicker = true,
   onClose,
   onSave
 }: CommandModalProps): React.JSX.Element {
   const [title, setTitle] = useState(command?.title ?? '')
   const [commandValue, setCommandValue] = useState(command?.command ?? '')
   const [color, setColor] = useState(command?.color ?? colors[0])
+  const [validationMessage, setValidationMessage] = useState('')
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
 
-    if (!title.trim() || !/^[A-Za-z]$/.test(commandValue) || usedCommands.includes(commandValue)) {
+    if (!title.trim()) {
+      setValidationMessage('Enter a button name.')
       return
     }
 
+    if (!/^[A-Za-z]$/.test(commandValue)) {
+      setValidationMessage('Command value must be one letter.')
+      return
+    }
+
+    if (usedCommands.includes(commandValue)) {
+      setValidationMessage('This command value is already assigned to another control.')
+      return
+    }
+
+    setValidationMessage('')
     onSave({
       id: command?.id ?? crypto.randomUUID(),
       title: title.trim(),
@@ -64,7 +79,10 @@ export default function CommandModal({
           Button Name
           <input
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={(event) => {
+              setTitle(event.target.value)
+              setValidationMessage('')
+            }}
             placeholder="Example: LIGHT ON"
             maxLength={24}
             autoFocus
@@ -75,14 +93,17 @@ export default function CommandModal({
           Command Value (A-Z, then a-z)
           <select
             value={commandValue}
-            onChange={(event) => setCommandValue(event.target.value)}
+            onChange={(event) => {
+              setCommandValue(event.target.value)
+              setValidationMessage('')
+            }}
             required
           >
             <option value="" disabled>
               Select a command
             </option>
             {commandLetters
-              .filter((letter) => !usedCommands.includes(letter) || letter === command?.command)
+              .filter((letter) => !usedCommands.includes(letter))
               .map((letter) => (
                 <option key={letter} value={letter}>
                   {letter}
@@ -91,19 +112,29 @@ export default function CommandModal({
           </select>
         </label>
 
-        <label>Button Color</label>
-        <div className="color-options">
-          {colors.map((item) => (
-            <button
-              key={item}
-              type="button"
-              className={`color-option ${color === item ? 'selected' : ''}`}
-              style={{ backgroundColor: item }}
-              onClick={() => setColor(item)}
-              aria-label={`Select ${item}`}
-            />
-          ))}
-        </div>
+        {showColorPicker && (
+          <>
+            <label>Button Color</label>
+            <div className="color-options">
+              {colors.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={`color-option ${color === item ? 'selected' : ''}`}
+                  style={{ backgroundColor: item }}
+                  onClick={() => setColor(item)}
+                  aria-label={`Select ${item}`}
+                />
+              ))}
+            </div>
+          </>
+        )}
+
+        {validationMessage && (
+          <p className="command-modal-error" role="alert">
+            {validationMessage}
+          </p>
+        )}
 
         <div className="modal-actions">
           <button type="button" className="secondary-button" onClick={onClose}>
