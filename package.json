@@ -22,7 +22,6 @@
   },
   "dependencies": {
     "lucide-react": "^1.89.0",
-    "systeminformation": "^6.0.0-rc.9",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

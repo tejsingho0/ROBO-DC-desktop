@@ -117,37 +117,6 @@ button {
   opacity: 0.65;
 }
 
-.robot-address-control {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  color: #8da1b8;
-  font-size: 10px;
-}
-
-.robot-address-input {
-  width: 145px;
-  height: 30px;
-  padding: 0 10px;
-  color: #e7f2fc;
-  background: #0c1929;
-  border: 1px solid #344b63;
-  border-radius: 7px;
-  font-size: 12px;
-}
-
-.robot-address-input:focus {
-  border-color: #00c9f2;
-  outline: none;
-}
-
-.connection-message {
-  flex-basis: 100%;
-  margin-top: -6px;
-  color: #8da1b8;
-  font-size: 11px;
-}
-
 .header-divider {
   width: 1px;
   height: 32px;
@@ -313,27 +282,6 @@ button {
   background: #923d47;
 }
 
-.emergency-button {
-  width: 100%;
-  max-width: 350px;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: white;
-  background: linear-gradient(90deg, #a92536, #d43c45);
-  border: 1px solid #ed5963;
-  border-radius: 9px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.emergency-button:hover {
-  background: #e33c4b;
-}
-
 .custom-panel {
   display: flex;
   flex-direction: column;
@@ -442,15 +390,6 @@ button {
   white-space: nowrap;
 }
 
-.command-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 5px;
-  padding: 5px 7px;
-  border-top: 1px solid #263b52;
-}
-
-.command-actions button,
 .icon-button {
   width: 26px;
   height: 25px;
@@ -462,34 +401,9 @@ button {
   border-radius: 5px;
 }
 
-.command-actions button:hover,
 .icon-button:hover {
   color: #00d4ff;
   background: #29435d;
-}
-
-.command-actions button:last-child:hover {
-  color: #fb7185;
-}
-
-.add-command-card {
-  min-height: 105px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  color: #8ba3bb;
-  background: #122238;
-  border: 1px dashed #42617d;
-  border-radius: 11px;
-  font-size: 10px;
-}
-
-.add-command-card:hover {
-  color: #00d4ff;
-  border-color: #00d4ff;
-  background: #173047;
 }
 
 .modal-backdrop {
@@ -591,16 +505,6 @@ button {
   margin-top: 25px;
 }
 
-.app-footer {
-  height: 18px;
-  flex-shrink: 0;
-  display: flex;
-  justify-content: space-between;
-  color: #62778e;
-  font-size: 10px;
-  letter-spacing: 0.5px;
-}
-
 .settings-screen {
   flex: 1;
   min-height: 0;
@@ -619,22 +523,10 @@ button {
   font-size: 20px;
 }
 
-.settings-heading p {
-  margin: 7px 0 0;
-  color: #8295aa;
-  font-size: 12px;
-}
-
 .settings-back {
   border: 0;
   padding-left: 0;
   background: transparent;
-}
-
-.settings-content {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
 }
 
 .settings-card {
@@ -656,29 +548,6 @@ button {
   font-size: 12px;
 }
 
-.settings-card label {
-  display: block;
-  margin-bottom: 8px;
-  color: #b9cadb;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.settings-card input {
-  width: 100%;
-  height: 42px;
-  padding: 0 12px;
-  color: #e7f2fc;
-  background: #0c1929;
-  border: 1px solid #344b63;
-  border-radius: 7px;
-  outline: none;
-}
-
-.settings-card input:focus {
-  border-color: #00c9f2;
-}
-
 .settings-card-actions {
   min-height: 38px;
   display: flex;
@@ -688,22 +557,10 @@ button {
   margin-top: 14px;
 }
 
-.settings-saved {
-  color: #22c55e;
-  font-size: 12px;
-}
-
 .settings-error {
   margin-right: auto;
   color: #fb7185;
   font-size: 12px;
-}
-
-.settings-buttons {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 250px));
-  gap: 12px;
-  margin-top: 20px;
 }
 
 .movement-settings-layout {
@@ -845,10 +702,6 @@ button {
     height: 82px;
   }
 
-  .settings-content {
-    grid-template-columns: 1fr;
-  }
-
   .movement-settings-layout {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   }
@@ -867,15 +720,7 @@ button {
   .command-run {
     padding-top: 20px;
   }
-
-  .custom-button {
-    padding-top: 20px;
-    color: #c5d2e0;
-    background: #1c2b3e;
-    border: 1px solid #35485f;
-  }
 }
-
 
 /* =========================================
    CUSTOM CONTROLS SETTINGS ACTIONS

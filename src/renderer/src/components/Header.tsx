@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Bot, Power, Wifi, Unplug, Settings } from 'lucide-react'
 import { useConnectionStore } from '../store/connectionStore'
@@ -22,33 +21,23 @@ function StatusIndicator({
   return (
     <div className="status-item">
       <span
-        className={`status-dot ${
-          connected ? 'online' : connecting ? 'connecting' : 'offline'
-        }`}
+        className={`status-dot ${connected ? 'online' : connecting ? 'connecting' : 'offline'}`}
       />
 
       <span>{label}</span>
 
-      <strong>
-        {connected
-          ? 'Connected'
-          : connecting
-            ? 'Connecting'
-            : 'Offline'}
-      </strong>
+      <strong>{connected ? 'Connected' : connecting ? 'Connecting' : 'Offline'}</strong>
     </div>
   )
 }
 
 export default function Header(): React.JSX.Element {
-  const { wifi, device, message, setMessage } = useConnectionStore()
+  const { wifi, device, setMessage } = useConnectionStore()
 
   const [loading, setLoading] = useState(false)
 
   const [robotAddress] = useState(
-    () =>
-      localStorage.getItem(ROBOT_ADDRESS_STORAGE_KEY) ??
-      DEFAULT_ROBOT_ADDRESS
+    () => localStorage.getItem(ROBOT_ADDRESS_STORAGE_KEY) ?? DEFAULT_ROBOT_ADDRESS
   )
 
   const isConnected = wifi === 'connected'
@@ -62,11 +51,7 @@ export default function Header(): React.JSX.Element {
 
       setMessage(result.message)
     } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : 'Unable to connect to robot'
-      )
+      setMessage(error instanceof Error ? error.message : 'Unable to connect to robot')
     } finally {
       setLoading(false)
     }
@@ -80,11 +65,7 @@ export default function Header(): React.JSX.Element {
 
       setMessage(result.message)
     } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : 'Unable to disconnect robot'
-      )
+      setMessage(error instanceof Error ? error.message : 'Unable to disconnect robot')
     } finally {
       setLoading(false)
     }
@@ -104,9 +85,8 @@ export default function Header(): React.JSX.Element {
       </div>
 
       <div className="header-status">
-         {/* Settings Button */}
         <button
-          className="connection-button settings-button"
+          className="connection-button"
           onClick={() => {
             window.dispatchEvent(new Event('open-settings'))
           }}
@@ -148,7 +128,6 @@ export default function Header(): React.JSX.Element {
 
         <div className="header-divider" />
 
-        {/* <StatusIndicator label="Wi-Fi" status={wifi} /> */}
         <StatusIndicator label="Robot" status={device} />
       </div>
     </header>
