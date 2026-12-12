@@ -1,27 +1,29 @@
-
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, OctagonX } from 'lucide-react';
-import type { MovementCommand } from '../types';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, OctagonX } from 'lucide-react'
+import type { MovementCommand } from '../types'
+import { wifiService } from '../services/wifiService'
 
 function ControlButton({
   label,
   command,
+  releaseCommand,
   children,
-  danger = false,
+  danger = false
 }: {
-  label: string;
-  command: MovementCommand;
-  children: React.ReactNode;
-  danger?: boolean;
-}) {
-  const handlePress = () => {
-    void window.api.sendCommand(command);
-  };
+  label: string
+  command: MovementCommand
+  releaseCommand?: string
+  children: React.ReactNode
+  danger?: boolean
+}): React.JSX.Element {
+  const handlePress = (): void => {
+    void wifiService.sendCommand(command)
+  }
 
-  const handleRelease = () => {
+  const handleRelease = (): void => {
     if (command !== 'STOP' && command !== 'EMERGENCY_STOP') {
-      void window.api.sendCommand('STOP');
+      void wifiService.sendCommand(releaseCommand ?? 'STOP')
     }
-  };
+  }
 
   return (
     <button
@@ -38,10 +40,10 @@ function ControlButton({
       {children}
       <span>{label}</span>
     </button>
-  );
+  )
 }
 
-export default function MovementPanel() {
+export default function MovementPanel(): React.JSX.Element {
   return (
     <section className="panel movement-panel">
       <div className="panel-heading">
@@ -55,13 +57,13 @@ export default function MovementPanel() {
       <div className="movement-area">
         <div className="dpad">
           <div className="dpad-row">
-            <ControlButton label="FORWARD" command="FORWARD">
+            <ControlButton label="FORWARD" command="FORWARD" releaseCommand="STOP_FORWARD">
               <ArrowUp />
             </ControlButton>
           </div>
 
           <div className="dpad-row">
-            <ControlButton label="LEFT" command="LEFT">
+            <ControlButton label="LEFT" command="LEFT" releaseCommand="STOP_LEFT">
               <ArrowLeft />
             </ControlButton>
 
@@ -69,27 +71,18 @@ export default function MovementPanel() {
               <span className="stop-symbol">■</span>
             </ControlButton>
 
-            <ControlButton label="RIGHT" command="RIGHT">
+            <ControlButton label="RIGHT" command="RIGHT" releaseCommand="STOP_RIGHT">
               <ArrowRight />
             </ControlButton>
           </div>
 
           <div className="dpad-row">
-            <ControlButton label="BACKWARD" command="BACKWARD">
+            <ControlButton label="BACKWARD" command="BACKWARD" releaseCommand="STOP_BACKWARD">
               <ArrowDown />
             </ControlButton>
           </div>
         </div>
-
-        <button
-          type="button"
-          className="emergency-button"
-          onClick={() => void window.api.sendCommand('EMERGENCY_STOP')}
-        >
-          <OctagonX size={20} />
-          EMERGENCY STOP
-        </button>
       </div>
     </section>
-  );
+  )
 }

@@ -1,58 +1,46 @@
-
-import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
-import type { CustomCommand } from '../types';
+import { useState } from 'react'
+import { X } from 'lucide-react'
+import type { CustomCommand } from '../types'
 
 interface CommandModalProps {
-  isOpen: boolean;
-  command?: CustomCommand | null;
-  onClose: () => void;
-  onSave: (command: CustomCommand) => void;
+  command?: CustomCommand | null
+  usedCommands: string[]
+  onClose: () => void
+  onSave: (command: CustomCommand) => void
 }
 
-const colors = [
-  '#0ea5e9',
-  '#8b5cf6',
-  '#10b981',
-  '#f59e0b',
-  '#ef4444',
-  '#64748b',
-];
+const colors = ['#0ea5e9', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#64748b']
+const commandLetters = [
+  ...Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + index)),
+  ...Array.from({ length: 26 }, (_, index) => String.fromCharCode(97 + index))
+]
 
 export default function CommandModal({
-  isOpen,
   command,
+  usedCommands,
   onClose,
-  onSave,
-}: CommandModalProps) {
-  const [title, setTitle] = useState('');
-  const [commandValue, setCommandValue] = useState('');
-  const [color, setColor] = useState(colors[0]);
+  onSave
+}: CommandModalProps): React.JSX.Element {
+  const [title, setTitle] = useState(command?.title ?? '')
+  const [commandValue, setCommandValue] = useState(command?.command ?? '')
+  const [color, setColor] = useState(command?.color ?? colors[0])
 
-  useEffect(() => {
-    if (isOpen) {
-      setTitle(command?.title ?? '');
-      setCommandValue(command?.command ?? '');
-      setColor(command?.color ?? colors[0]);
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
+    event.preventDefault()
+
+    if (!title.trim() || !/^[A-Za-z]$/.test(commandValue) || usedCommands.includes(commandValue)) {
+      return
     }
-  }, [isOpen, command]);
-
-  if (!isOpen) return null;
-
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (!title.trim() || !commandValue.trim()) return;
 
     onSave({
       id: command?.id ?? crypto.randomUUID(),
       title: title.trim(),
-      command: commandValue.trim(),
-      color,
-    });
+      command: commandValue,
+      color
+    })
 
-    onClose();
-  };
+    onClose()
+  }
 
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
@@ -64,15 +52,10 @@ export default function CommandModal({
         <div className="modal-heading">
           <div>
             <h2>{command ? 'Edit Command' : 'Add Command'}</h2>
-            <p>Configure a custom robot action.</p>
+            <p>Assign one unique letter command to this button.</p>
           </div>
 
-          <button
-            type="button"
-            className="icon-button"
-            onClick={onClose}
-            aria-label="Close modal"
-          >
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close modal">
             <X size={20} />
           </button>
         </div>
@@ -89,13 +72,23 @@ export default function CommandModal({
         </label>
 
         <label>
-          Command Value
-          <input
+          Command Value (A-Z, then a-z)
+          <select
             value={commandValue}
             onChange={(event) => setCommandValue(event.target.value)}
-            placeholder="Example: LIGHT_ON"
-            maxLength={64}
-          />
+            required
+          >
+            <option value="" disabled>
+              Select a command
+            </option>
+            {commandLetters
+              .filter((letter) => !usedCommands.includes(letter) || letter === command?.command)
+              .map((letter) => (
+                <option key={letter} value={letter}>
+                  {letter}
+                </option>
+              ))}
+          </select>
         </label>
 
         <label>Button Color</label>
@@ -122,5 +115,5 @@ export default function CommandModal({
         </div>
       </form>
     </div>
-  );
+  )
 }

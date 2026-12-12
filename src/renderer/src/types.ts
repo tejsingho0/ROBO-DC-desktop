@@ -1,29 +1,26 @@
-
-export type MovementCommand =
-  | 'FORWARD'
-  | 'BACKWARD'
-  | 'LEFT'
-  | 'RIGHT'
-  | 'STOP'
-  | 'EMERGENCY_STOP';
+export type MovementCommand = 'FORWARD' | 'BACKWARD' | 'LEFT' | 'RIGHT' | 'STOP' | 'EMERGENCY_STOP'
 
 export interface CustomCommand {
-  id: string;
-  title: string;
-  command: string;
-  color: string;
+  id: string
+  title: string
+  command: string
+  color: string
 }
 
-export type ConnectionStatus = 'connected' | 'disconnected' | 'connecting';
 
-export interface DesktopAPI {
-  openBluetoothSettings: () => Promise<void>;
-  openWifiSettings: () => Promise<void>;
-  sendCommand: (command: string) => Promise<void>;
+export type ConnectionStatus =
+  | 'connected'
+  | 'connecting'
+  | 'disconnected'
+
+export interface RobotCommandResult {
+  success: boolean
+  message: string
 }
 
-declare global {
-  interface Window {
-    api: DesktopAPI;
-  }
+export interface CustomCommand {
+  id: string
+  title: string
+  command: string
+  color: string
 }

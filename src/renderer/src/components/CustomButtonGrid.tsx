@@ -1,52 +1,96 @@
 
-import { useState } from 'react';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useControllerStore } from '../store/controllerStore';
-import type { CustomCommand } from '../types';
-import CommandModal from './CommandModal';
+import { useState } from 'react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { useControllerStore } from '../store/controllerStore'
+import type { CustomCommand } from '../types'
+import CommandModal from './CommandModal'
+import { wifiService } from '../services/wifiService'
 
-export default function CustomButtonGrid() {
-  const { buttons, addButton, updateButton, deleteButton } =
-    useControllerStore();
+export default function CustomButtonGrid(): React.JSX.Element {
+  const {
+    buttons,
+    addButton,
+    updateButton,
+    deleteButton
+  } = useControllerStore()
 
-  const [modalOpen, setModalOpen] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false)
   const [editingCommand, setEditingCommand] =
-    useState<CustomCommand | null>(null);
+    useState<CustomCommand | null>(null)
 
-  const openAddModal = () => {
-    setEditingCommand(null);
-    setModalOpen(true);
-  };
+  const [sendingId, setSendingId] = useState<string | null>(null)
 
-  const openEditModal = (command: CustomCommand) => {
-    setEditingCommand(command);
-    setModalOpen(true);
-  };
+  const usedCommands = buttons
+    .filter((button) => button.id !== editingCommand?.id)
+    .map((button) => button.command)
 
-  const handleSave = (command: CustomCommand) => {
-    if (editingCommand) {
-      updateButton(command.id, command);
-    } else {
-      addButton(command);
+  const openAddModal = (): void => {
+    setEditingCommand(null)
+    setModalOpen(true)
+  }
+
+  const openEditModal = (command: CustomCommand): void => {
+    setEditingCommand(command)
+    setModalOpen(true)
+  }
+
+  const handleSave = (command: CustomCommand): void => {
+    const value = command.command.trim()
+
+    if (!/^[A-Za-z]$/.test(value)) {
+      window.alert('Please enter exactly one letter from A-Z or a-z.')
+      return
     }
 
-    setModalOpen(false);
-    setEditingCommand(null);
-  };
+    const normalizedCommand = {
+      ...command,
+      command: value
+    }
 
-  const handleDelete = (command: CustomCommand) => {
+    if (editingCommand) {
+      updateButton(command.id, normalizedCommand)
+    } else {
+      addButton(normalizedCommand)
+    }
+
+    setModalOpen(false)
+    setEditingCommand(null)
+  }
+
+  const handleDelete = (command: CustomCommand): void => {
     const confirmed = window.confirm(
       `Delete the "${command.title}" command?`
-    );
+    )
 
     if (confirmed) {
-      deleteButton(command.id);
+      deleteButton(command.id)
     }
-  };
+  }
+
+  const handleRunCommand = async (
+    command: CustomCommand
+  ): Promise<void> => {
+    if (sendingId) return
+
+    setSendingId(command.id)
+
+    try {
+      const result = await wifiService.sendCommand(command.command)
+
+      if (!result.success) {
+        console.error(result.message)
+      } else {
+        console.log(
+          `Command "${command.command}" sent successfully`
+        )
+      }
+    } finally {
+      setSendingId(null)
+    }
+  }
 
   return (
     <section className="panel custom-panel">
-      {/* Fixed Header */}
       <div className="panel-heading">
         <div>
           <h2>Custom Commands</h2>
@@ -54,7 +98,6 @@ export default function CustomButtonGrid() {
         </div>
       </div>
 
-      {/* Scrollable Commands */}
       <div className="command-grid-scroll">
         <div className="command-grid">
           {buttons.map((button) => (
@@ -66,13 +109,16 @@ export default function CustomButtonGrid() {
 
               <button
                 className="command-run"
-                onClick={() =>
-                  void window.api.sendCommand(button.command)
-                }
-                title={`Execute ${button.command}`}
+                onClick={() => void handleRunCommand(button)}
+                disabled={sendingId !== null}
+                title={`Send command ${button.command}`}
               >
-                
                 <strong>{button.title}</strong>
+                <span>
+                  {sendingId === button.id
+                    ? 'Sending...'
+                    : button.command}
+                </span>
               </button>
 
               <div className="command-actions">
@@ -95,27 +141,29 @@ export default function CustomButtonGrid() {
             </div>
           ))}
 
-          {/* Add New Command Card */}
-          <button
-            className="add-command-card"
-            onClick={openAddModal}
-          >
-            <Plus size={25} />
-            <span>Add New Command</span>
-          </button>
+          {buttons.length < 30 && (
+            <button
+              className="add-command-card"
+              onClick={openAddModal}
+            >
+              <Plus size={25} />
+              <span>Add Command</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Add / Edit Modal */}
-      <CommandModal
-        isOpen={modalOpen}
-        command={editingCommand}
-        onClose={() => {
-          setModalOpen(false);
-          setEditingCommand(null);
-        }}
-        onSave={handleSave}
-      />
+      {modalOpen && (
+        <CommandModal
+          command={editingCommand}
+          usedCommands={usedCommands}
+          onClose={() => {
+            setModalOpen(false)
+            setEditingCommand(null)
+          }}
+          onSave={handleSave}
+        />
+      )}
     </section>
-  );
+  )
 }

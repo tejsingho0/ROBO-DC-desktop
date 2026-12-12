@@ -1,22 +1,17 @@
 
-import Header from './components/Header';
-import MovementPanel from './components/MovementPanel';
-import CustomButtonGrid from './components/CustomButtonGrid';
+import Header from './components/Header'
+import ControlButton from './components/MovementPanel'
+import CustomButtonGrid from './components/CustomButtonGrid'
 
-export default function App() {
+export default function App(): React.JSX.Element {
   return (
     <main className="app">
       <Header />
 
       <div className="dashboard">
-        <MovementPanel />
+        <ControlButton />
         <CustomButtonGrid />
       </div>
-
-      <footer className="app-footer">
-        <span>ROBO-DC DESKTOP</span>
-        <span>Robot Control Interface</span>
-      </footer>
     </main>
-  );
+  )
 }
